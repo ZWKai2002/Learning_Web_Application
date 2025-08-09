@@ -3,7 +3,7 @@ session_start();
 require_once "pdo.php";
 
 if ( ! isset($_SESSION['name']) ) {
-  die('ACCESS DENIED');
+  die('Not logged in');
 }
 if ( isset($_POST['add']) ) {
     if (strlen($_POST['make']) < 1 || strlen($_POST['model']) < 1 || strlen($_POST['year']) < 1 || strlen($_POST['mileage']) < 1){
@@ -11,13 +11,17 @@ if ( isset($_POST['add']) ) {
         header("Location: add.php");
         return;
     } else if (is_numeric($_POST['mileage']) && is_numeric($_POST['year'])){
-        $stmt = $pdo->prepare('INSERT INTO autos
-        (make, model,year, mileage) VALUES ( :mk,:md, :yr, :mi)');
+        $stmt = $pdo->prepare('INSERT INTO Profile
+            (user_id, first_name, last_name, email, headline, summary)
+            VALUES ( :uid, :fn, :ln, :em, :he, :su)');
+
         $stmt->execute(array(
-        ':mk' => $_POST['make'],
-        ':md' => $_POST['model'],
-        ':yr' => $_POST['year'],
-        ':mi' => $_POST['mileage'])
+        ':uid' => $_SESSION['user_id'],
+        ':fn' => $_POST['first_name'],
+        ':ln' => $_POST['last_name'],
+        ':em' => $_POST['email'],
+        ':he' => $_POST['headline'],
+        ':su' => $_POST['summary'])
         );
         $_SESSION['success'] = "Record added";
         header("Location: index.php");

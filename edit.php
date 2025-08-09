@@ -1,6 +1,9 @@
 <?php
 require_once "pdo.php";
 session_start();
+if ( ! isset($_SESSION['name']) ) {
+  die('Not logged in');
+}
 
 if ( isset($_POST['make']) && isset($_POST['model'])
      && isset($_POST['year']) && isset($_POST['mileage']) ) {
