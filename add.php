@@ -6,11 +6,17 @@ if ( ! isset($_SESSION['name']) ) {
   die('Not logged in');
 }
 if ( isset($_POST['add']) ) {
-    if (strlen($_POST['make']) < 1 || strlen($_POST['model']) < 1 || strlen($_POST['year']) < 1 || strlen($_POST['mileage']) < 1){
+    if (strlen($_POST['first_name']) < 1 || strlen($_POST['last_name']) < 1 || strlen($_POST['email']) < 1 || strlen($_POST['headline']) < 1 || strlen($_POST['summary'] < 1)){
         $_SESSION['error'] = "All fields are required";
         header("Location: add.php");
         return;
-    } else if (is_numeric($_POST['mileage']) && is_numeric($_POST['year'])){
+    }
+    else if (strpos($_POST['email'],"@") == false ){
+        $_SESSION['error'] = "Email address must contain (@)";
+        header("Location: add.php");
+        return;
+    }
+    else{
         $stmt = $pdo->prepare('INSERT INTO Profile
             (user_id, first_name, last_name, email, headline, summary)
             VALUES ( :uid, :fn, :ln, :em, :he, :su)');
@@ -27,28 +33,28 @@ if ( isset($_POST['add']) ) {
         header("Location: index.php");
         return;
     }
-    else if (!(is_numeric($_POST['mileage']))){
-        $_SESSION['error'] = "Mileage must be a integer";
-        header("Location: add.php");
-        return;
-    }
-    else if (!(is_numeric($_POST['year']))){
-        $_SESSION['error'] = "Year must be a integer";
-        header("Location: add.php");
-        return;
-    }
+    // else if (!(is_numeric($_POST['headline']))){
+    //     $_SESSION['error'] = "Mileage must be a integer";
+    //     header("Location: add.php");
+    //     return;
+    // }
+    // else if (!(is_numeric($_POST['email']))){
+    //     $_SESSION['error'] = "Year must be a integer";
+    //     header("Location: add.php");
+    //     return;
+    // }
 }
 
 
 if ( isset($_POST['cancel'] ) ) {
     // Redirect the browser to game.php
-    header("Location: view.php");
+    header("Location: index.php");
     return;
 }
 
 ?>
 <html>
-<title>Wenkai Login Page cf4bd42f </title>
+<title>Wenkai Login Page 76a67a02 </title>
 <form method="post">
 <?php
 echo"<h1>";
@@ -59,14 +65,17 @@ if ( isset($_SESSION['error']) ) {
   unset($_SESSION['error']);
 }
 ?>
-<p>Make:
-<input type="text" name="make" size="60"/></p>
-<p>Model:
-<input type="text" name="model"/></p>
-<p>Year:
-<input type="text" name="year"/></p>
-<p>Mileage:
-<input type="text" name="mileage"/></p>
+<form method="post">
+<p>First Name:
+<input type="text" name="first_name" size = "60"></p>
+<p>Last Name:
+<input type="text" name="last_name" size = "60"></p>
+<p>Email:
+<input type="text" name="email" size = "30"></p>
+<p>Headline:<br/>
+<input type="text" name="headline" size = "80"></p>
+<p>Summary:<br/>
+<input type="text" name="summary" rows = "8" cols = "80"></p>
 
 <input type="submit" value="Add" name = "add">
 <input type="submit" name="cancel" value="Cancel">

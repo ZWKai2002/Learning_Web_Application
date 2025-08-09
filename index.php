@@ -9,11 +9,14 @@ if ( isset($_SESSION['error']) ) {
   echo('<p style="color: green;">'.htmlentities($_SESSION['error'])."</p>\n");
   unset($_SESSION['error']);
 }
-
+// if ( !isset($_SESSION['name'])){
+//   header("Location: login.php");
+//   return;
+// }
 
 ?>
 <html>
-<title>Wenkai Login Page cf4bd42f </title>
+<title>Wenkai Login Page 76a67a02 </title>
 <body>
 <?php
 echo"<h1>";
@@ -23,47 +26,35 @@ if (isset($_SESSION['name']) ) {
 
     echo"<h2>Automobiles</h2>";
 
-    $sql = "SELECT * FROM autos";
+    $sql = "SELECT * FROM profile";
     $stmt = $pdo->query($sql);
     if (($row=$stmt->fetch(PDO::FETCH_ASSOC)) !== false){
     echo('<table border="1">'."\n");
     echo"<tr><th>";
-    echo("<b>Make</b>");
+    echo("<b>Name</b>");
     echo"</th><th>";
-    echo("<b>Model</b>");
-    echo"</th><th>";
-    echo("<b>Year</b>");
-    echo"</th><th>";
-    echo("<b>Mileage</b>");
+    echo("<b>Headline</b>");
     echo"</th><th>";
     echo("<b>Action</b>");
     echo"</th></tr>";
     echo"<tr><td>";
-    echo(htmlentities($row['make']));
+    echo('<a href="view.php?profile='.$row['profile_id'].'">'.htmlentities($row['first_name']). " " . htmlentities($row['last_name']). '</a>');
     echo"</td><td>";
-    echo(htmlentities($row['model']));
+    echo(htmlentities($row['headline']));
     echo"</td><td>";
-    echo(htmlentities($row['year']));
-    echo"</td><td>";
-    echo(htmlentities($row['mileage']));
-    echo"</td><td>";
-    echo('<a href="edit.php?autos_id='.$row['autos_id'].'">Edit </a>/ ');
-    echo('<a href="delete.php?autos_id='.$row['autos_id'].'">Delete</a>');
+    echo('<a href="edit.php?profile='.$row['profile_id'].'">Edit </a>/ ');
+    echo('<a href="delete.php?profile='.$row['profile_id'].'">Delete</a>');
     echo"</td></tr>\n";
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)){
         
-        echo"<tr><td>";
-        echo(htmlentities($row['make']));
-        echo"</td><td>";
-        echo(htmlentities($row['model']));
-        echo"</td><td>";
-        echo(htmlentities($row['year']));
-        echo"</td><td>";
-        echo(htmlentities($row['mileage']));
-        echo"</td><td>";
-        echo('<a href="edit.php?autos_id='.$row['autos_id'].'">Edit </a>/ ');
-        echo('<a href="delete.php?autos_id='.$row['autos_id'].'">Delete</a>');
-        echo"</td></tr>\n";
+      echo"<tr><td>";
+      echo('<a href="view.php?profile='.$row['profile_id'].'">'.htmlentities($row['first_name']). " " . htmlentities($row['last_name']). '</a>');
+      echo"</td><td>";
+      echo(htmlentities($row['headline']));
+      echo"</td><td>";
+      echo('<a href="edit.php?profile='.$row['profile_id'].'">Edit </a>/ ');
+      echo('<a href="delete.php?profile='.$row['profile_id'].'">Delete</a>');
+      echo"</td></tr>\n";
         
     }
     echo("</table>");
@@ -75,7 +66,7 @@ if (isset($_SESSION['name']) ) {
 }else {
     echo("<p><a href = 'login.php'>Please log in<a></p>");
 }
-
+echo("<p><a href = 'view.php'>Detailed View<a></p>");
   ?>
 
 

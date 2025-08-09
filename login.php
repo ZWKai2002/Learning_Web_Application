@@ -8,14 +8,14 @@ if ( isset($_POST['cancel'] ) ) {
 }
 
 $salt = 'XyZzy12*_';
-$stored_hash = '1a52e17fa899cf40fb04cfc42e6352f1';  // Pw is php123
+//$stored_hash = '1a52e17fa899cf40fb04cfc42e6352f1';  // Pw is php123
 
 $failure = false;  // If we have no POST data
 
 // Check to see if we have some POST data, if we do process it
 if ( isset($_POST['email']) && isset($_POST['pass']) ) {
     if ( strlen($_POST['email']) < 1 || strlen($_POST['pass']) < 1 ) {
-        $_SESSION['error'] = "Email must have an at-sign (@)";
+        $_SESSION['error'] = "Both fields must be filled out";
         header("Location:login.php");
         return;
     } 
@@ -26,15 +26,17 @@ if ( isset($_POST['email']) && isset($_POST['pass']) ) {
     }
     else {
         $check = hash('md5', $salt.$_POST['pass']);
-        if ( $check == $stored_hash ) {
-            // Redirect the browser to view.php
-            $_SESSION['name'] = $_POST['email'];
-            error_log("Login Success ".$_POST['email']." $check");
-            header("Location: index.php");
-            return;
-            
-        } 
-
+        $stmt = $pdo->prepare('SELECT user_id, name FROM users
+            WHERE email = :em AND password = :pw');
+        $stmt->execute(array( ':em' => $_POST['email'], ':pw' => $check));
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ( $row !== false ) {
+            $_SESSION['name'] = $row['name'];
+            $_SESSION['user_id'] = $row['user_id'];
+         // Redirect the browser to index.php
+         header("Location: index.php");
+         return;
+        }
         else {
             error_log("Login fail ".$_POST['email']." $check");
             $_SESSION['error'] = "Incorrect password";
@@ -50,7 +52,7 @@ if ( isset($_POST['email']) && isset($_POST['pass']) ) {
 <!DOCTYPE html>
 <html>
 <head>
-<title>Wenkai Login Page cf4bd42f </title>
+<title>Wenkai Login Page 76a67a02 </title>
 </head>
 <body>
 <div class="container">
@@ -64,11 +66,11 @@ if ( isset($_SESSION['error']) ) {
 }
 ?>
 <form method="POST">
-<label for="nam">User Name</label>
-<input type="text" name="email" id="nam"><br/>
+<label for="email">Email</label>
+<input type="text" name="email" id="email"><br/>
 <label for="id_1723">Password</label>
 <input type="text" name="pass" id="id_1723"><br/>
-<input type="submit" value="Log In">
+<input type="submit" onclick="return doValidate();"value="Log In">
 <input type="submit" name="cancel" value="Cancel">
 </form>
 <p>
@@ -77,5 +79,27 @@ in the HTML comments.
 <!-- Hint: The password is the four character sound a cat
 makes (all lower case) followed by 123. -->
 </p>
+<script>
+function doValidate() {
+    console.log('Validating...');
+    try {
+        addr = document.getElementById('email').value;
+        pw = document.getElementById('id_1723').value;
+        console.log("Validating pw="+pw);
+        if (pw == null || pw == "") {
+            alert("Both fields must be filled out");
+            return false;
+        }
+        if (addr.indexOf('@') == -1 ){
+            alert("Invalid email address");
+            return false;
+        }
+        return true;
+    } catch(e) {
+        return false;
+    }
+    return false;
+}
+</script>
 </div>
 </body>
